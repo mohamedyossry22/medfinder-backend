@@ -6,7 +6,7 @@ using MedFinder.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-
+using Microsoft.AspNetCore.Http;
 namespace MedFinder.Endpoints;
 
 public static class AuthEndpoints
@@ -61,11 +61,28 @@ public static class AuthEndpoints
             return Results.Ok(new AuthResponse(await tokens.CreateAsync(u), roles[0], u.FullName, status));
         }).RequireRateLimiting("otp");
 
+        // ── نسيت كلمة المرور (الصيدلية): كود من 6 أرقام على الإيميل ──
+        g.MapPost("/forgot-password", async (ForgotPasswordDto dto, PasswordResetService svc) =>
+        {
+            await svc.RequestAsync(dto.Email);
+            return Results.Ok(new { sent = true });   // نفس الرد دايمًا، عشان محدش يعرف مين مسجل
+        }).RequireRateLimiting("pwreset");
+
+        g.MapPost("/reset-password", async (ResetPasswordDto dto, PasswordResetService svc) =>
+        {
+            var (ok, err) = await svc.ResetAsync(dto.Email, dto.Code, dto.NewPassword);
+            return ok ? Results.Ok(new { ok = true }) : Err(err!, err == "too_many_attempts" ? 429 : 400);
+        }).RequireRateLimiting("pwreset");
+
         g.MapPost("/pharmacy/register", RegisterPharmacy).DisableAntiforgery().RequireRateLimiting("otp");
     }
 
-    private static async Task<IResult> RegisterPharmacy([FromForm] PharmacyRegisterForm f, UserManager<AppUser> um,
-        AppDbContext db, IFileStorage files, MapsLinkParser maps)
+    private static async Task<IResult> RegisterPharmacy(
+    [FromForm] PharmacyRegisterForm f,
+    [FromServices] UserManager<AppUser> um,
+    [FromServices] AppDbContext db,
+    [FromServices] IFileStorage files,
+    [FromServices] MapsLinkParser maps)
     {
         var email = f.Email?.Trim() ?? "";
         if (!MailAddress.TryCreate(email, out var addr) || addr.Address != email) return Err("البريد الإلكتروني غير صالح");

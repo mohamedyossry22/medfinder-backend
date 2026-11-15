@@ -411,6 +411,10 @@ namespace MedFinder.src.Data.Migrations
 
                     b.Property<bool>("ExpiryHandled")
                         .HasColumnType("boolean");
+                    b.Property<string>("Governorate")
+                        .IsRequired()
+                        .HasColumnType("text");
+
 
                     b.Property<double>("Lat")
                         .HasColumnType("double precision");
@@ -433,6 +437,8 @@ namespace MedFinder.src.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("DrugId");
+                    b.HasIndex("CreatedAt");
+
 
                     b.HasIndex("ExpiresAt");
 

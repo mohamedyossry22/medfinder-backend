@@ -63,6 +63,8 @@ public static class Governorates
 public record SendOtpDto(string Phone);
 public record VerifyOtpDto(string Phone, string Code, string? FullName, int? Age);
 public record LoginDto(string Email, string Password);
+public record ForgotPasswordDto(string Email);
+public record ResetPasswordDto(string Email, string Code, string NewPassword);
 public record AuthResponse(string Token, string Role, string FullName, string? PharmacyStatus);
 
 public record CreateRequestDto(Guid DrugId, int Quantity, double Lat, double Lng, double RadiusKm);

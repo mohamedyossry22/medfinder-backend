@@ -31,6 +31,7 @@ public class RequestService(AppDbContext db, Notifier notifier, ILogger<RequestS
         {
             UserId = userId, DrugId = drug.Id, Quantity = dto.Quantity,
             Lat = dto.Lat, Lng = dto.Lng, RadiusKm = dto.RadiusKm,
+            Governorate = GovernorateLocator.Nearest(dto.Lat, dto.Lng),
             CreatedAt = now, ReplyDeadline = now + ReplyWindow, ExpiresAt = now + Lifetime
         };
 

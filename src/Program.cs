@@ -153,6 +153,17 @@ using (var scope = app.Services.CreateScope())
         else app.Logger.LogError("Admin seed failed: {Errors}", string.Join(", ", res.Errors.Select(e => e.Description)));
     }
 
+    // تعبئة محافظة الطلبات القديمة (مرة واحدة): بتتحسب من موقع الطلب
+    var backfill = sp.GetRequiredService<AppDbContext>();
+    while (true)
+    {
+        var batch = await backfill.DrugRequests.Where(r => r.Governorate == "").Take(500).ToListAsync();
+        if (batch.Count == 0) break;
+        foreach (var r in batch) r.Governorate = GovernorateLocator.Nearest(r.Lat, r.Lng);
+        await backfill.SaveChangesAsync();
+        backfill.ChangeTracker.Clear();
+    }
+
     await MeiliSetup.ConfigureAsync(sp.GetRequiredService<MeilisearchClient>(),
         Path.Combine(app.Environment.ContentRootPath, "data", "arabic-synonyms.json"));
 
@@ -201,6 +212,7 @@ app.MapRequests();
 app.MapPharmacy();
 app.MapSharedEndpoints();
 app.MapComplaints();
+app.MapAnalytics();
 app.MapAdmin();
 
 app.Run();

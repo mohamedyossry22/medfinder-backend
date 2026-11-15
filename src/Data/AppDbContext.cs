@@ -52,6 +52,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
         b.Entity<DrugRequest>(e =>
         {
+            e.HasIndex(x => x.CreatedAt);
             e.HasIndex(x => x.ExpiresAt);
             e.HasIndex(x => new { x.UserId, x.CreatedAt });
             e.HasMany(x => x.Targets).WithOne(t => t.Request).HasForeignKey(t => t.RequestId);
